@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Streamlit secrets / local config
+.streamlit/secrets.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# NOTE: outputs/ (plots, segmented_customers.csv, joblib artifacts) is kept
+# in the project on purpose so the README can show real results.
+
+# Pre-existing empty nested git clone and scratch folder in this workspace
+/Customer-Segmentation-/
+/.dist/
