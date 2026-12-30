@@ -215,6 +215,29 @@ Then open the URL Streamlit prints (usually <http://localhost:8501>).
 
 Open `notebooks/customer_segmentation.ipynb` in Colab (upload it via [colab.research.google.com](https://colab.research.google.com/) → **File → Upload notebook**), run all cells, and upload `Mall_Customers.csv` when prompted. The notebook is self-contained (it does not import `src/`) and performs the same cleaning, EDA, k comparison, both feature sets, PCA plotting, profiling, prediction and CSV download.
 
+### 5.8 Deploy it online
+
+> **Do not deploy this Streamlit app to Vercel Functions.** Vercel's Python builder scans `app.py` for a top-level `app` / `application` / `handler` WSGI/ASGI object and fails with `PYTHON_ENTRYPOINT_NOT_FOUND`, because Streamlit is a persistent WebSocket server started with `streamlit run`, not a request/response serverless function. Adding a dummy `app` variable would make the build pass but the site still would not work. This repo includes `vercel.json` with `git.deploymentEnabled: false` to stop the failing Vercel auto-builds (you can also simply delete that Vercel project).
+
+**Option A — Streamlit Community Cloud (recommended; free; builds straight from this GitHub repo):**
+
+1. Go to <https://share.streamlit.io>, sign in with GitHub, then **Create app** → **Yup, I have an app**.
+2. Repository: `ashish-kr09/Customer-Segmentation-`; branch: `main`; main file path: `app.py`.
+3. Open **Advanced settings**, choose Python **3.12**, then **Deploy**. Every later `git push` to `main` redeploys automatically.
+
+**Option B — Render:** `render.yaml` (Blueprint) and a `Procfile` are included. In Render choose **New → Blueprint** and select this repository; it installs `requirements.txt`, starts Streamlit on `$PORT`, and uses `/_stcore/health` as the health check.
+
+**Option C — Docker / any container host (Render, Railway, Fly.io, Cloud Run, Hugging Face Docker Spaces):**
+
+```bash
+docker build -t customer-segmentation .
+docker run -p 7860:7860 -e PORT=7860 customer-segmentation
+```
+
+Then open <http://localhost:7860>. The container runs `streamlit run app.py` and honours the host's `PORT` (default `7860`, the Hugging Face Spaces port).
+
+**What works on the hosted app before the dataset is committed:** the **Upload & Segment** tab is fully functional — a visitor uploads a CSV, gets clusters/plots/profiles, predicts a customer and downloads results. The **Overview & Trained Model** tab additionally needs the real `data/Mall_Customers.csv` and the generated `outputs/` artefacts committed (run `python -m src.train`, then commit `data/` and `outputs/`).
+
 ---
 
 ## 6. Results

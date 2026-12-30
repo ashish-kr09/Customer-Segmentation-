@@ -1,0 +1,9 @@
+.venv/
+.git/
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+Customer-Segmentation-/
+.dist/
+.streamlit/secrets.toml

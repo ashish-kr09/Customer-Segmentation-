@@ -1,0 +1,12 @@
+# Streamlit configuration shared by local runs and Community Cloud / containers.
+# Docs: https://docs.streamlit.io/develop/api-reference/configuration
+
+[server]
+# Streamlit is always started with `streamlit run app.py`; this just ensures
+# it runs headless on hosts that do not open a browser.
+headless = true
+# Allow reasonably large customer CSV uploads through the dashboard.
+maxUploadSize = 200
+
+[browser]
+gatherUsageStats = false
