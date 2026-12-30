@@ -1,0 +1,65 @@
+{
+  "primary_feature_set": "income_score",
+  "primary_feature_label": "Annual Income + Spending Score",
+  "primary_features": [
+    "Income",
+    "Score"
+  ],
+  "primary_k": 5,
+  "primary_elbow_k": 5,
+  "primary_silhouette": 0.5546571631111091,
+  "selection_rule": "For each feature set, k is chosen by the highest silhouette score over k=2..10 (ties resolved in favour of the smaller k). A geometric elbow k (maximum distance from the inertia chord) is reported as supporting evidence. The deployed feature set is the one whose chosen model has the higher silhouette; ties prefer the simpler 2-feature model.",
+  "random_state": 42,
+  "n_init": 10,
+  "k_range": [
+    2,
+    10
+  ],
+  "feature_sets": {
+    "income_score": {
+      "label": "Annual Income + Spending Score",
+      "features": [
+        "Income",
+        "Score"
+      ],
+      "chosen_k": 5,
+      "elbow_k": 5,
+      "silhouette_at_chosen_k": 0.5546571631111091,
+      "best_silhouette": 0.5546571631111091,
+      "paths": {
+        "elbow_plot": "elbow_silhouette_income_score.png",
+        "cluster_plot": "clusters_income_score.png",
+        "profile_plot": "segment_profile_bars_income_score.png",
+        "labeled_csv": "segmented_customers_income_score.csv",
+        "profile_csv": "segment_profiles_income_score.csv",
+        "metrics_csv": "metrics_income_score.csv",
+        "model": "kmeans_income_score.joblib",
+        "scaler": "scaler_income_score.joblib",
+        "bundle": "bundle_income_score.joblib"
+      }
+    },
+    "age_income_score": {
+      "label": "Age + Annual Income + Spending Score",
+      "features": [
+        "Age",
+        "Income",
+        "Score"
+      ],
+      "chosen_k": 6,
+      "elbow_k": 4,
+      "silhouette_at_chosen_k": 0.4284167762892593,
+      "best_silhouette": 0.4284167762892593,
+      "paths": {
+        "elbow_plot": "elbow_silhouette_age_income_score.png",
+        "cluster_plot": "clusters_age_income_score.png",
+        "profile_plot": "segment_profile_bars_age_income_score.png",
+        "labeled_csv": "segmented_customers_age_income_score.csv",
+        "profile_csv": "segment_profiles_age_income_score.csv",
+        "metrics_csv": "metrics_age_income_score.csv",
+        "model": "kmeans_age_income_score.joblib",
+        "scaler": "scaler_age_income_score.joblib",
+        "bundle": "bundle_age_income_score.joblib"
+      }
+    }
+  }
+}

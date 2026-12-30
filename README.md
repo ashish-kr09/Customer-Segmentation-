@@ -236,15 +236,21 @@ docker run -p 7860:7860 -e PORT=7860 customer-segmentation
 
 Then open <http://localhost:7860>. The container runs `streamlit run app.py` and honours the host's `PORT` (default `7860`, the Hugging Face Spaces port).
 
-**What works on the hosted app before the dataset is committed:** the **Upload & Segment** tab is fully functional — a visitor uploads a CSV, gets clusters/plots/profiles, predicts a customer and downloads results. The **Overview & Trained Model** tab additionally needs the real `data/Mall_Customers.csv` and the generated `outputs/` artefacts committed (run `python -m src.train`, then commit `data/` and `outputs/`).
+The repository already includes the real `data/Mall_Customers.csv` and the trained `outputs/` artefacts, so the **Overview & Trained Model** tab shows the five real segments, plots and downloads immediately after deployment. The **Upload & Segment** tab additionally lets visitors cluster and download results for their own CSV.
 
 ---
 
 ## 6. Results
 
-> **Status — awaiting the real dataset.** The project is code-complete and the full pipeline, dashboard and notebook have been executed successfully on temporary, clearly-labelled synthetic fixtures used only for testing. Per the project rule, **no dataset was invented and no numeric findings are reported as real**. The real `Mall_Customers.csv` was not present in the folder, Downloads, Desktop, Documents, `C:\Github` or the `E:` drive when the project was built.
->
-> After adding `data/Mall_Customers.csv` and running `python -m src.train`, the plots and tables below are generated from the real data and this section is updated with the actual metrics and segment table. The image links already point at the exact files the training run creates.
+**Trained on the real dataset.** The committed `data/Mall_Customers.csv` is the genuine 200-customer Mall Customers file — the public Machine Learning A-Z mirror of the Kaggle dataset (this copy names the gender column `Genre`; the loader maps it to `Gender`). File SHA-256: `293887b3a8de822afa42629d01c2679006adcc8269890b19eba1ff8ab4a49075`.
+
+**Data-quality report (actual `python -m src.preprocess` run):** 200 rows × 5 raw columns → **200 clean rows**; 0 duplicate rows, 0 missing values, 0 non-numeric values and 0 out-of-range values.
+
+| Feature | Mean | Std | Min | Median | Max |
+|---|---:|---:|---:|---:|---:|
+| Age | 38.85 | 13.97 | 18 | 36.0 | 70 |
+| Annual Income (k$) | 60.56 | 26.26 | 15 | 61.5 | 137 |
+| Spending Score (1-100) | 50.20 | 25.82 | 1 | 50.0 | 99 |
 
 ### 6.1 EDA
 
@@ -270,11 +276,59 @@ Then open <http://localhost:7860>. The container runs `streamlit run app.py` and
 
 ### 6.4 Segment table and marketing actions
 
-The authoritative table is written to `outputs/segment_profiles.csv` and `outputs/segmented_customers.csv`; the dashboard renders it with full descriptions. After the real training run, the actual table (means, counts, percentages and actions) is pasted here.
+**Primary model: Income + Score, k = 5** (the deployed `model_bundle.joblib`).
+
+| Cluster | Segment | Customers | Share | Avg Age | Avg Income (k$) | Avg Score |
+|---:|---|---:|---:|---:|---:|---:|
+| 0 | Mid-life Typical Mainstream | 81 | 40.5% | 42.7 | 55.3 | 49.5 |
+| 1 | Mid-life Premium Enthusiasts | 39 | 19.5% | 32.7 | 86.5 | 82.1 |
+| 2 | Young Budget Enthusiasts | 22 | 11.0% | 25.3 | 25.7 | 79.4 |
+| 3 | Mid-life Affluent Savers | 35 | 17.5% | 41.1 | 88.2 | 17.1 |
+| 4 | Mid-life Frugal & Dormant | 23 | 11.5% | 45.2 | 26.3 | 20.9 |
+
+**Segments and one marketing action each (derived from the actual averages):**
+
+1. **Cluster 0 — Mid-life Typical Mainstream (81 customers, 40.5%):** average age 42.7, income $55.3k/yr, score 49.5/100 — the large middle. *Action:* run seasonal promotions plus personalised recommendations and A/B-test categories to discover affinity and increase purchase frequency.
+2. **Cluster 1 — Mid-life Premium Enthusiasts (39, 19.5%):** average age 32.7, income $86.5k, score 82.1 — high income and high spending. *Action:* launch a VIP loyalty tier for this high-income (~$87k/yr), high-spending group: exclusive previews, premium bundles and referral rewards to protect and grow their spend.
+3. **Cluster 2 — Young Budget Enthusiasts (22, 11.0%):** average age 25.3, income $25.7k, score 79.4 — low income but a very high spending score. *Action:* keep this budget-conscious but enthusiastic group (score ~79) engaged with value bundles, flash sales, gamified coupons and reward points.
+4. **Cluster 3 — Mid-life Affluent Savers (35, 17.5%):** average age 41.1, income $88.2k, score 17.1 — high income but low spending. *Action:* re-engage this high-income (~$88k/yr) but cautious-spending group with quality-focused, personalised offers and private previews instead of broad discounts.
+5. **Cluster 4 — Mid-life Frugal & Dormant (23, 11.5%):** average age 45.2, income $26.3k, score 20.9 — low income and low spending. *Action:* focus on clearance, essential-value packs and deep discounts through low-cost channels; send win-back coupons to dormant customers.
+
+**Feature set B (Age + Income + Score), k = 6:** adding age splits the broad middle-income group into a Young and a Mature mainstream segment while preserving the four distinctive groups above.
+
+| Cluster | Segment | Customers | Share | Avg Age | Avg Income (k$) | Avg Score |
+|---:|---|---:|---:|---:|---:|---:|
+| 0 | Mature Typical Mainstream | 45 | 22.5% | 56.3 | 54.3 | 49.1 |
+| 1 | Young Typical Mainstream | 39 | 19.5% | 26.8 | 57.1 | 48.1 |
+| 2 | Mid-life Affluent Savers | 33 | 16.5% | 41.9 | 88.9 | 17.0 |
+| 3 | Mid-life Premium Enthusiasts | 39 | 19.5% | 32.7 | 86.5 | 82.1 |
+| 4 | Young Budget Enthusiasts | 23 | 11.5% | 25.0 | 25.3 | 77.6 |
+| 5 | Mid-life Frugal & Dormant | 21 | 10.5% | 45.5 | 26.3 | 19.4 |
+
+The authoritative per-customer labels are in `outputs/segmented_customers.csv`; full descriptions and actions are in `outputs/segment_profiles.csv` (and the `_age_income_score` variants).
 
 ### 6.5 Model selection
 
-`outputs/model_selection.json` records, for each feature set: chosen k, geometric elbow k, silhouette at the chosen k, best silhouette, artefact paths, the selection rule, `random_state=42` and `n_init=10`.
+**Income + Score (deployed):** the silhouette peaks at **k = 5 (0.5547)** and the geometric elbow is also at **k = 5** — the two methods agree.
+
+| k | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Inertia | 269.69 | 157.70 | 108.92 | **65.57** | 55.06 | 44.86 | 37.23 | 32.39 | 29.98 |
+| Silhouette | 0.3213 | 0.4666 | 0.4939 | **0.5547** | 0.5399 | 0.5281 | 0.4552 | 0.4571 | 0.4432 |
+
+**Age + Income + Score:** the best silhouette is **k = 6 (0.4284)** while the geometric elbow is at **k = 4**; the silhouette curve is nearly flat from k = 5 to 9, so the extra age dimension yields a weaker, less sharp structure.
+
+| k | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Inertia | 389.39 | 295.21 | 205.23 | 168.25 | **133.87** | 117.01 | 103.87 | 93.09 | 82.39 |
+| Silhouette | 0.3355 | 0.3578 | 0.4040 | 0.4166 | **0.4284** | 0.4172 | 0.4082 | 0.4177 | 0.4066 |
+
+**Decision:** the 2-feature model is deployed because its chosen clustering is both stronger (silhouette **0.5547** vs **0.4284**) and simpler, and its elbow and silhouette agree on k = 5. `outputs/model_selection.json` records the chosen k, elbow k, scores, artefact paths, the selection rule, `random_state=42` and `n_init=10`.
+
+**Prediction sanity check (actual CLI run against the saved model):**
+
+- `python -m src.predict --income 85 --score 80` → **Cluster 1 — Mid-life Premium Enthusiasts**.
+- `python -m src.predict --income 25 --score 20` → **Cluster 4 — Mid-life Frugal & Dormant**.
 
 ---
 

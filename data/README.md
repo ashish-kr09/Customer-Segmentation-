@@ -23,3 +23,12 @@ are kept for reporting but are not used as clustering features.
 
 Do **not** replace this file with synthetic/demo data and present the results as
 real findings.
+
+## Current file
+
+`Mall_Customers.csv` **is included** (200 rows, 5 columns, 4,286 bytes; SHA-256
+`293887b3a8de822afa42629d01c2679006adcc8269890b19eba1ff8ab4a49075`). It is the
+public Machine Learning A-Z mirror of the Kaggle dataset; this copy names the
+gender column **`Genre`**, which `src/preprocess.py` maps to the canonical
+`Gender`. Verified on load: 0 missing values, 0 duplicates, Age 18–70,
+Income 15–137 k$, Score 1–99; means Age 38.85 / Income 60.56 / Score 50.20.
